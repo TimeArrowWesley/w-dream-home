@@ -9,12 +9,14 @@
 //   Rears    Ci160QR / AU01 / MR01 boxes -> Sony Rear 9 SA-RS9 15.4 x 28.6 x 15.4 cm on the existing supports
 //   Removed  Denon AVR-X3800H, 4 x KEF Ci160QR ceiling height channels
 //   Washer   LG WD-S1916B 77 deep -> WD-S2220B 83 deep (back face kept, front moves 6 cm)
+// AP02 (2026-12-12): owner bought LG WD-S1818LS 64.2 x 77.7 x 185 and LG GR-AQC82BS 90.8 x 87.4 x 178.5.
+//   Both are rescaled to the bought envelope, anchored on the back face, bottom and centre line.
 (()=>{
  const V=window.HOME_VIEWER,T=window.THREE,E=window.HOME_EQUIPMENT;
  if(!V||!T||!E||window.HOME_SONY_AV)return;
- const state={revision:'20261115-AV02',state:'loading',source:'家具清單 20261115-appliance-r5；Sony 台灣官網規格；LG 台灣官網規格',changed:[],removed:[]};
+ const state={revision:'20261212-AP02',state:'loading',source:'家具清單 20261212-appliance-purchase；Sony 台灣官網規格；LG 集雅社價卡',changed:[],removed:[]};
  const api=window.HOME_SONY_AV={state,ready:null};
- const SRC='家具清單 2026-11-15＋原廠官網規格';
+ const SRC='家具清單 2026-12-12＋原廠規格／集雅社價卡';
  const SPEC={
   tv:{name:'Sony BRAVIA 9 II 85 型 Y-85XR90M2',w:189.2,d:4.6,h:107.7,kg:48.2,
       desc:'189.2 寬 × 107.7 高 × 4.6 厚 cm，48.2 kg（不含腳座，Sony 規格頁）。背面貼齊原壁掛面，中心高不變。壁掛架、VESA 與牆面補強待 Sony 及木作確認。'},
@@ -24,8 +26,10 @@
       desc:'喇叭 16 寬 × 33.7 高 × 16.5 深 cm，3.6 kg（Sony 台灣官網）。落地腳架為示意，Sony 附壁掛支架，也可改壁掛於電視兩側；無線訊號，各需 1 個插座。'},
   sub:{name:'Sony BRAVIA Theatre Sub 9 SA-SW9',w:39,d:35,h:40,kg:23.3,
       desc:'39 寬 × 40 高 × 35 深 cm，23.3 kg，600 W。沿用原重低音中心位置；無線訊號，各需 1 個插座，建議加隔振墊。'},
-  washer:{name:'LG WashTower 第二代 WD-S2220B',w:70,d:83,h:189,kg:160,
-      desc:'70 寬 × 83 深 × 189 高 cm，160 kg；門開 90° 時總深 146 cm（LG 台灣官網）。背面貼齊原位置，比原 WD-S1916B 往前多 6 cm。'}
+  washer:{name:'LG WashTower WD-S1818LS 銀',w:64.2,d:77.7,h:185,swing:63,
+      desc:'64.2 寬 × 77.7 深 × 185 高 cm（集雅社價卡），2026-12-12 已購買。背面貼齊原位置、左右置中。重量與開門深度待 LG 確認，門前開門預留暫沿用 63 cm。'},
+  fridge:{name:'LG GR-AQC82BS 四門冰箱',w:90.8,d:87.4,h:178.5,
+      desc:'90.8 寬 × 87.4 深 × 178.5 高 cm，782 L（集雅社價卡），2026-12-12 已購買。背面貼齊原冰箱櫃位置、左右置中；外觀細節為示意。有無製冰、是否需接水待確認。'}
  };
  const REAR={name:'Sony BRAVIA Theatre Rear 9 SA-RS9',w:15.4,d:15.4,h:28.6,
   desc:'15.4 寬 × 28.6 高 × 15.4 深 cm，2.7 kg，90 W（Sony 規格）。放在原環繞承台上，朝向沿用原設計；無線訊號，各需 1 個插座。'};
@@ -85,26 +89,30 @@
   boxMesh(g,-s.w/2+.4,f,s.w-.8,.5,1.2,s.h-2.4,MAT.fabric,s.name,s.desc,keep);
   setEquipment(eq,'sub',s);
  }
+ // Rescale a product group to a new envelope; back face (local +z), floor and centre line stay put.
+ function rescale(g,s,tag){
+  const box=localBox(g),size=box.getSize(new T.Vector3()),anchor=new T.Vector3((box.min.x+box.max.x)/2,box.min.y,box.max.z);
+  const pivot=new T.Group();pivot.name=tag+' 外形';pivot.position.copy(anchor);
+  for(const o of [...g.children]){o.position.sub(anchor);pivot.add(o);}
+  g.add(pivot);pivot.scale.set(s.w/size.x,s.h/size.y,s.d/size.z);
+  for(const m of meshes(g)){m.userData.name=s.name;m.userData.desc=s.desc;m.userData.source=SRC;}
+  return size;
+ }
+ function rebuildFridge(g){const s=SPEC.fridge;rescale(g,s,'AP02');setEquipment(g,'fridge',s);}
  function rebuildWasher(g){
-  // Keep the published doors/display; extend the cabinet 6 cm forward from the fixed back face.
-  const s=SPEC.washer,oldD=g.userData.equipment?.d||77,shift=s.d-oldD,ms=meshes(g);
-  let body=null,vol=0;for(const m of ms){m.geometry.computeBoundingBox();const z=m.geometry.boundingBox.getSize(new T.Vector3());const v=z.x*z.y*z.z;if(v>vol){vol=v;body=m;}}
-  for(const m of ms){if(m===body)continue;m.position.z-=shift;}
-  if(body){body.geometry.computeBoundingBox();const ob=body.geometry.boundingBox.clone().translate(body.position),oc=ob.getCenter(new T.Vector3()),os=ob.getSize(new T.Vector3()),depth=os.z+shift;
-   body.geometry.dispose();body.geometry=new T.BoxGeometry(os.x,os.y,depth);body.position.set(oc.x,oc.y,ob.max.z-depth/2);}
-  for(const m of ms){m.userData.name=s.name;m.userData.desc=s.desc;m.userData.source=SRC;}
+  const s=SPEC.washer,size=rescale(g,s,'AP02'),shift=s.d-size.z;
   setEquipment(g,'washer',s);
-  // Door-swing allowance: move with the new front and size it to the published 146 cm open depth.
+  // Door-swing allowance: follow the new front face and keep the front clearance.
   const front=new T.Vector3(0,0,-1).applyQuaternion(g.getWorldQuaternion(new T.Quaternion())).normalize();
   const allowance=E.allowances?.find(a=>a.name==='洗衣塔前方開門');
   if(allowance&&Math.abs(front.y)<.1){
-   const axis=Math.abs(front.x)>Math.abs(front.z)?'x':'z',sign=Math.sign(front[axis]),swing=146-s.d;
-   const b=new T.Box3().setFromObject(allowance),size=b.getSize(new T.Vector3());
+   const axis=Math.abs(front.x)>Math.abs(front.z)?'x':'z',sign=Math.sign(front[axis]),swing=s.swing;
+   const b=new T.Box3().setFromObject(allowance),bsize=b.getSize(new T.Vector3());
    const near=(sign>0?b.min[axis]:b.max[axis])+sign*shift,far=near+sign*swing;
-   const scale=swing/size[axis];allowance.scale[axis==='x'?'x':'z']*=scale;
+   const scale=swing/bsize[axis];allowance.scale[axis==='x'?'x':'z']*=scale;
    allowance.updateMatrixWorld(true);const nb=new T.Box3().setFromObject(allowance);
    const mid=(near+far)/2,cur=(nb.min[axis]+nb.max[axis])/2;const wp=allowance.getWorldPosition(new T.Vector3());wp[axis]+=mid-cur;
-   allowance.parent.worldToLocal(wp);allowance.position.copy(wp);allowance.userData.allowance={...allowance.userData.allowance,note:'WD-S2220B 門開 90° 總深 146 cm，扣機身 83 cm 為門前 63 cm；與陽台通行不可同時使用'};
+   allowance.parent.worldToLocal(wp);allowance.position.copy(wp);allowance.userData.allowance={...allowance.userData.allowance,note:'WD-S1818LS 開門深度待 LG 確認，門前暫留 63 cm；與陽台通行不可同時使用'};
   }
  }
  function hide(o,reason){o.visible=false;unregister(o);o.userData.av02Removed=reason;state.removed.push(o.name||o.userData.name||reason);}
@@ -168,6 +176,7 @@
   by('q7').forEach(rebuildFront);if(by('q7').length)state.changed.push('front x'+by('q7').length);
   by('sub').forEach(rebuildSub);if(by('sub').length)state.changed.push('sub x'+by('sub').length);
   by('washer').forEach(rebuildWasher);if(by('washer').length)state.changed.push('washer');
+  by('fridge').forEach(rebuildFridge);if(by('fridge').length)state.changed.push('fridge');
   for(const avr of by('avr')){hide(avr,'Denon 不採用');avr.userData.equipment.adopted=false;}
   const select=document.getElementById('equipmentSelect');
   if(select)for(const o of [...select.options]){if(o.value==='')continue;const g=items[Number(o.value)];if(!g)continue;if(g.userData.av02Removed)o.remove();else o.textContent=g.name;}
