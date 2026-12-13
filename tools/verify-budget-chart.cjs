@@ -16,7 +16,7 @@ const F=seed.items.filter(i=>C.inLedger(i,'furniture')),R=seed.items.filter(i=>C
 assert.equal(F.length+R.length,seed.items.length);assert.equal(R.length,20);assert(!R.some(i=>['mb08-shower-glass','claude-3872'].includes(i.id)),'淋浴隔間與電動曬衣架留在家具清單');
 const totals=C.budget(F),rooms=C.budgetByRoom(furn);
 for(const key of ['min','max','pending','included','invalid','count'])assert.equal(rooms.reduce((n,r)=>n+r[key],0),totals[key]);
-assert.equal(totals.min,4444467);assert.equal(totals.max,4533467);assert.equal(totals.pending,13);
+assert.equal(totals.min,4459867);assert.equal(totals.max,4548867);assert.equal(totals.pending,13);
 // 已定案：只算「已定案／已購買」，衛浴欣加整單議價後含稅 760,000，主浴＋客浴各自分攤稅金與折讓。
 const settled=C.budget(F,{settled:true}),settledRooms=C.budgetByRoom(furn,{settled:true});
 // 定案另含藍海淨水 11/21 三台（已購買）：中島 58,797＋廚房 45,186＋全室 32,600＝刷卡 136,583。
@@ -31,11 +31,11 @@ assert(C.statuses.includes('已定案')&&C.isSettled({status:'已購買'})&&!C.i
 for(const version of ['v0','v1','v2','v3','v4','v5']){
  const {d,c,button}=app(version),before=JSON.stringify(c.HOME_CATALOG.getState().data);
  assert.equal(d.querySelectorAll('[data-budget-panel="all"] .fcBudgetLegend .fcBudgetRoom').length,9);assert.equal(d.querySelectorAll('[data-budget-panel="settled"] .fcBudgetLegend .fcBudgetRoom').length,9);assert(d.querySelector('[data-budget-panel="settled"] .fcBudgetPie').getAttribute('aria-label').includes('2,029,683'));assert(d.querySelector('[data-budget-panel="settled"] [data-budget-room="mbath"]').textContent.includes('482,574'));assert([...d.querySelectorAll('.fcMetric')].some(m=>m.textContent.includes('已定案金額')&&m.textContent.includes('2,029,683')));assert.deepEqual([...d.querySelectorAll('.fcBudgetUnpriced .fcBudgetRoom')].map(b=>b.dataset.budgetRoom??b.getAttribute('data-budget-room')),[]);
- assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,533,467'));
- assert(d.querySelector('[data-budget-panel="all"] [data-budget-room="kitchen"]').textContent.includes('40.8%'));
- button('金額下限').click();assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,444,467'));assert(d.querySelector('[data-budget-panel="all"] [data-budget-room="kitchen"]').textContent.includes('41.6%'));
+ assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,548,867'));
+ assert(d.querySelector('[data-budget-panel="all"] [data-budget-room="kitchen"]').textContent.includes('40.7%'));
+ button('金額下限').click();assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,459,867'));assert(d.querySelector('[data-budget-panel="all"] [data-budget-room="kitchen"]').textContent.includes('41.5%'));
  button('金額上限').click();assert.equal(JSON.stringify(c.HOME_CATALOG.getState().data),before,'Chart controls cannot mutate prices');
- const search=d.querySelector('[aria-label="搜尋家具"]');search.value='不存在的品項';search.oninput();assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,533,467'),'Row search must not change whole-home chart');
+ const search=d.querySelector('[aria-label="搜尋家具"]');search.value='不存在的品項';search.oninput();assert(d.querySelector('.fcBudgetPie').getAttribute('aria-label').includes('4,548,867'),'Row search must not change whole-home chart');
  // 點右圖的主浴：只列出已定案品項，且定案項目的狀態標籤有綠色樣式。
  d.querySelector('[data-budget-panel="settled"] [data-budget-room="mbath"]').click();assert.equal(d.querySelector('.fcMain h3').textContent,'主浴');assert.equal(d.querySelector('[aria-label="清單篩選"]').value,'settled');assert.equal(d.querySelectorAll('.fcTable tbody tr').length,14);assert.equal(d.querySelectorAll('.fcTable tbody .fcTag.fcSettled').length,14);assert.equal(d.querySelectorAll('.fcTable tbody tr.fcSettledRow').length,14);assert.equal([...d.querySelectorAll('.fcTable tbody tr.fcSettledRow .fcName')].filter(n=>n.textContent.endsWith('（已定案）')).length,14);d.querySelector('.fcSidebar button').click();
  d.querySelector('[data-budget-room="whole"]').click();assert(!d.querySelector('.fcBudgetChart'));assert.equal(d.querySelector('.fcMain h3').textContent,'全屋');

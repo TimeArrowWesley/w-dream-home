@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "projectId": "w-dream-home-local",
-  "revision": "20261212-appliance-purchase",
-  "updatedAt": "2026-12-12",
+  "revision": "20261213-wine-caso",
+  "updatedAt": "2026-12-13",
   "source": {
     "title": "W夢想之家家具設備規格表",
     "url": "https://claude.ai/code/artifact/8efebff0-f6bf-4b4d-8099-99282e849203",
@@ -1190,17 +1190,17 @@
       "id": "claude-3349",
       "room": "island",
       "name": "酒櫃",
-      "brand": "Liebherr WKb1712\n獨立式・單溫\n66W × 85H × 66.3D cm · 60 瓶",
-      "specs": "獨立式單溫，60 瓶，66W × 85H × 66.3D，32,400（兩年前原清單數字）\n與圖面吻合：客變圖中島酒櫃開口標 66W × 85H × 67D\n⚠ 唯一要盯的點：獨立式機種放進 67D 的櫃洞只剩 7mm 餘裕，散熱要靠前方進排氣＋踢腳留縫，請設計師確認櫃體開放方式\n電源：中島地面出線已預留（客變圖「地面出線，供酒櫃、IH 爐用」）\n型號：WKb1712 是舊料號，Liebherr 已改世代命名。2027 進場前請以「獨立式單溫、60 瓶、寬 66 高 85」為規格重新對現行型號",
-      "priceText": "32,400",
-      "notes": "",
-      "status": "待確認",
+      "brand": "CASO SW-40 經典黑\n嵌入式・雙溫\n59.5W × 82H × 57.3D cm · 40 瓶",
+      "specs": "2026-12-13 業主選定，取代原案 Liebherr WKb1712。\n規格（PChome CASO 台灣總代理頁）　德國 CASO 嵌入式雙溫控 · 40 瓶（波爾多瓶）· 黑色鋼板箱體 · 110V · <35 dB\n溫控 +5～+20℃，上層低溫區、下層高溫區（建議溫差 4℃ 內）· 風冷內循環 · 自動除霜 · 濾紫外線電熱雙層玻璃門、門鎖、不銹鋼把手、LED 燈 · 櫸木抽取式層架 ×5\n尺寸　寬 59.5 × 深 57.3 × 高 82 cm\n價格　PChome 47,800（原價 67,800，2026-12-13）\n\n◆ 放進中島酒櫃開口（客變圖標 66W × 85H × 67D）\n· 寬多 6.5、高多 3、深多 9.7，放得下；但開口原本是照 Liebherr 獨立式 66 寬開的，嵌入式要照 CASO 安裝說明的開孔尺寸把櫃洞縮小、兩側收邊，不然會有縫\n· 嵌入式機種通常由前方踢腳進排氣，開孔尺寸與散熱留縫待向 CASO 代理索取安裝圖確認\n電源　中島地面出線已預留（客變圖「地面出線，供酒櫃、IH 爐用」），110V\n容量　比原案 60 瓶少 20 瓶\n\n原案備查：Liebherr WKb1712 獨立式單溫 60 瓶，66W × 85H × 66.3D，32,400",
+      "priceText": "47,800（PChome，2026-12-13）",
+      "notes": "2026-12-13 由 Liebherr WKb1712 改為 CASO SW-40 黑（嵌入式雙溫）。中島酒櫃開口要照 CASO 開孔尺寸調整。",
+      "status": "已選型",
       "includeInBudget": true,
       "modelKeys": [
         "wine"
       ],
       "modelSearch": [],
-      "currentNote": "WKb1712外徑65.7×66.3×85cm。四版中島高95cm，西向開口並預留通風。",
+      "currentNote": "2026-12-13 六版 3D 改為 CASO SW-40 外徑 59.5 × 57.3 × 82，前緣對齊原開口、左右置中；開口櫃體尚未縮小。",
       "modelDirty": false,
       "archived": false,
       "original": {
